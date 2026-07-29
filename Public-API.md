@@ -1,5 +1,9 @@
 # Public API
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Re-exported from crate root (`src/lib.rs`):
 
 | Symbol | Module |

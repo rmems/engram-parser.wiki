@@ -1,5 +1,9 @@
 # Glossary
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 | Term | Definition |
 |------|------------|
 | **engram** | Memory trace metaphor — frozen weights extracted from checkpoints |

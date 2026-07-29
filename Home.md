@@ -1,5 +1,9 @@
 # engram-parser
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 **Pure-Rust, zero-dependency GGUF deserializer and MoE per-expert weight extractor.**
 
 **Version:** 0.1.0 | **Edition:** 2024 | **MSRV:** 1.87 | **License:** MIT OR Apache-2.0
