@@ -2,27 +2,22 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 ```bash
 cargo test --all-features
 ```
 
-## Integration: `tests/gguf_smoke.rs`
+## Integration tests
 
-Builds synthetic GGUF bytes in memory (no external files):
-
-| Test | Asserts |
-|------|---------|
-| `parses_magic_and_metadata` | arch, numerics, alignment, tensor dims |
-| `extracts_stacked_expert_slices` | 3 experts, gate/up/down values, `stacked_slice` |
-| `extracts_per_expert_tensors` | named per-expert tensors, complete weights |
-| `rejects_bad_magic` | `UnsupportedFormat` messaging |
-| `expert_out_of_range` | `ExpertOutOfRange` |
+| Test | What it covers |
+|------|---------------|
+| `tests/gguf_smoke.rs` | Builds synthetic GGUF bytes in memory (no external files): magic/metadata parse, stacked expert slices (3 experts, gate/up/down values, `stacked_slice`), per-expert tensors, `rejects_bad_magic` → `UnsupportedFormat`, `expert_out_of_range` → `ExpertOutOfRange` |
+| `tests/safetensors_smoke.rs` | `--features safetensors`: header parse, manifest generation, MoE discovery |
+| `tests/mmap_gguf.rs` | `--features mmap`: `load_gguf_mmap` reader parity |
+| `tests/real_gguf.rs` | **Path-gated real-file pilots** (T1 large MoE pilots): `#[ignore]`d in CI; point at multi-GB weights on disk via `ENGRAM_GGUF` / `ENGRAM_MODEL_DIR`. `ENGRAM_EXPECT_MOE=1` hard-fails when no MoE experts are discovered; `ENGRAM_MOE_SAMPLES` controls expert sampling |
 
 ## Unit tests
 
-In-module coverage for cursor/layout helpers where present.
+In-module coverage for cursor/layout helpers where present; 49 test functions in `src/safetensors/tests.rs`.
 
 ## Example
 
@@ -30,6 +25,6 @@ In-module coverage for cursor/layout helpers where present.
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `07a5558` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `3dea2c3` (main)*

@@ -2,16 +2,28 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 ## Install
+
+The crate is not on crates.io (0.2.0 is a git tag, no registry publish).
+Depend on git:
 
 ```toml
 [dependencies]
-engram-parser = { git = "https://github.com/Limen-Neural/engram-parser", branch = "main" }
+engram-parser = { git = "https://github.com/rmems/engram-parser", branch = "main" }
 ```
 
-No feature flags; no runtime deps.
+Optional features (both off by default):
+
+```toml
+[dependencies]
+# Safetensors header/manifest/discovery (zero extra crates)
+engram-parser = { git = "https://github.com/rmems/engram-parser", branch = "main", features = ["safetensors"] }
+# mmap GGUF reader (pulls in memmap2, the crate's only optional dependency)
+engram-parser = { git = "https://github.com/rmems/engram-parser", branch = "main", features = ["mmap"] }
+```
+
+Default builds stay **zero-dependency**; `memmap2` activates only under
+`--features mmap`.
 
 ## Load and extract
 
@@ -35,6 +47,32 @@ fn main() -> Result<(), engram_parser::ParserError> {
 }
 ```
 
+## Packed dequant (GGUF)
+
+```rust
+use engram_parser::{dequantize_packed, dequantize_q8_0};
+
+// Raw packed bytes for a Q8_0 tensor + its dims → f32 values
+let values: Vec<f32> = dequantize_q8_0(&packed_bytes, &dims)?;
+// or dispatch on dtype:
+let values: Vec<f32> = dequantize_packed(dtype, &packed_bytes, &dims)?;
+```
+
+Supported: **Q8_0**, **Q5_K**, **Q6_K**, IQ3_M block layout, plus the existing
+`dequantize_f16`.
+
+## Safetensors inspection (feature)
+
+```rust
+use engram_parser::safetensors::inspect_safetensors_checkpoint;
+
+let manifest = inspect_safetensors_checkpoint("model.safetensors")?;
+println!("tensors = {}", manifest.checkpoint.tensor_count);
+```
+
+Requires `--features safetensors`. Header/manifest/discovery only — no payload
+mmap, no Hugging Face `config.json` policy.
+
 ## In-memory parse (tests)
 
 ```rust
@@ -55,23 +93,26 @@ cargo test --all-features
 cargo llvm-cov --all-targets --all-features --locked --lcov --output-path lcov.info
 ```
 
+**MSRV:** Rust **1.97.1**. **Edition:** 2024.
+
 ## Docker
 
 ```bash
 docker build -t engram-parser .
 docker run --rm engram-parser
 # GHCR (main):
-docker pull ghcr.io/limen-neural/engram-parser:main
+docker pull ghcr.io/rmems/engram-parser:main
 ```
 
 ## Next
 
 - [GGUF Parsing](GGUF-Parsing)
 - [MoE Extraction](MoE-Extraction)
+- [Safetensors](Safetensors)
 - [Architecture](Architecture)
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `07a5558` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `3dea2c3` (main)*

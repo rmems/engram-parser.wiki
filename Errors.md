@@ -2,8 +2,6 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 Hand-rolled in `src/error.rs` — no `thiserror` / `anyhow`.
 
 ```rust
@@ -13,6 +11,8 @@ pub enum ParserError {
     MissingTensor { name, path },
     InvalidLayout { path, reason },
     ExpertOutOfRange { block, expert, available },
+    DuplicateTensorOwnership { name, shards, path },
+    MissingShard { shard, path },
 }
 pub type Result<T> = std::result::Result<T, ParserError>;
 ```
@@ -24,11 +24,13 @@ pub type Result<T> = std::result::Result<T, ParserError>;
 | `MissingTensor` | Lookup / no projections for expert |
 | `InvalidLayout` | EOF overrun, stride not divisible, rank errors |
 | `ExpertOutOfRange` | Expert index ≥ stacked expert count |
+| `DuplicateTensorOwnership` | Safetensors: one tensor maps to multiple / conflicting shards |
+| `MissingShard` | Safetensors: index references a shard that does not exist |
 
 Implements `Display` + `std::error::Error` (`source` only for `Io`).
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `07a5558` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `3dea2c3` (main)*
