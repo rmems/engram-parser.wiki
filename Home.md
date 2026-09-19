@@ -1,5 +1,7 @@
 # engram-parser
 
+[![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/engram-parser?branch=main)
+
 ![Wiki hero](assets/hero-16x9.jpg)
 
 **Pure-Rust, zero-dependency GGUF deserializer and MoE per-expert weight extractor.**
