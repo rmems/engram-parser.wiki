@@ -1,9 +1,9 @@
 # engram-parser
 
+![Banner](images/banner.jpg)
+
+
 [![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/engram-parser?branch=main)
-
-![Wiki hero](assets/hero-16x9.jpg)
-
 **Pure-Rust GGUF + Safetensors checkpoint/tensor substrate:** format-independent tensor inventory, metadata, and raw payload access for ANN/SNN research.
 
 **Version:** 0.3.0 | **Edition:** 2024 | **MSRV:** 1.97.1 | **Dev toolchain:** 1.99.0 | **License:** MIT OR Apache-2.0
