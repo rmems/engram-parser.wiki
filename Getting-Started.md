@@ -4,34 +4,73 @@
 
 ## Install
 
-The crate is not on crates.io (0.2.0 is a git tag, no registry publish).
-Depend on git:
+**Version 0.3.0** is the first public crates.io publication (0.2.0 was development-only and never published).
 
 ```toml
 [dependencies]
-engram-parser = { git = "https://github.com/rmems/engram-parser", branch = "main" }
+engram-parser = "0.3"
 ```
 
-Optional features (both off by default):
+with Safetensors:
 
 ```toml
 [dependencies]
-# Safetensors header/manifest/discovery (zero extra crates)
-engram-parser = { git = "https://github.com/rmems/engram-parser", branch = "main", features = ["safetensors"] }
-# mmap GGUF reader (pulls in memmap2, the crate's only optional dependency)
-engram-parser = { git = "https://github.com/rmems/engram-parser", branch = "main", features = ["mmap"] }
+engram-parser = { version = "0.3", features = ["safetensors"] }
 ```
 
-Default builds stay **zero-dependency**; `memmap2` activates only under
-`--features mmap`.
+or Safetensors plus borrowed mmap payloads:
 
-## Load and extract
+```toml
+[dependencies]
+engram-parser = { version = "0.3", features = ["safetensors", "mmap"] }
+```
+
+Equivalently: `cargo add engram-parser@0.3` (add `--features` as needed).
+
+For a development snapshot, pin an exact Git commit:
+
+```toml
+[dependencies]
+engram-parser = { git = "https://github.com/rmems/engram-parser", rev = "dbc46cf091e3ab5e046ebefe6eda44f1058f5af0" }
+```
+
+| Feature | Adds | Enables |
+|---------|------|---------|
+| *(default)* | — | GGUF parsing, `Checkpoint` API, MoE analysis, K-quant dequant |
+| `mmap` | optional `memmap2` | `load_gguf_mmap`, `open_checkpoint_mmap`, page-aligned / borrowed slices |
+| `safetensors` | optional upstream `safetensors` 0.8 | header/manifest/discovery + raw payload access |
+
+Default builds stay **zero-dependency**; optional crates activate only under their features.
+
+## Format-agnostic Checkpoint
 
 ```rust
-use engram_parser::{extract_expert, list_experts, load_gguf};
+use engram_parser::{Checkpoint, open_checkpoint};
 
 fn main() -> Result<(), engram_parser::ParserError> {
-    let layout = load_gguf("./model.gguf")?;
+    let ckpt = open_checkpoint("./model.gguf")?;
+    println!("format = {:?}", ckpt.format());
+    for t in ckpt.tensors() {
+        println!("{} {} {:?} {}B", t.name, t.dtype, t.shape.dims(), t.byte_len);
+    }
+    if let Some(t) = ckpt.tensors().first() {
+        let raw = ckpt.tensor_bytes(&t.name)?;
+        println!("{}: {} bytes", t.name, raw.len());
+    }
+    Ok(())
+}
+```
+
+See [Checkpoint](Checkpoint).
+
+## GGUF load and MoE extract
+
+```rust
+use engram_parser::analysis::moe::{extract_expert, list_experts};
+use engram_parser::load_gguf;
+
+fn main() -> Result<(), engram_parser::ParserError> {
+    let layout = load_gguf("./moe-model.gguf")?;
     println!("architecture = {}", layout.metadata.architecture());
 
     for (block, expert) in list_experts(&layout) {
@@ -47,31 +86,30 @@ fn main() -> Result<(), engram_parser::ParserError> {
 }
 ```
 
+Legacy imports `engram_parser::moe::*` and crate-root `extract_expert` / `list_experts` still compile as compatibility re-exports.
+
 ## Packed dequant (GGUF)
 
 ```rust
 use engram_parser::{dequantize_packed, dequantize_q8_0};
 
-// Raw packed bytes for a Q8_0 tensor + its dims → f32 values
 let values: Vec<f32> = dequantize_q8_0(&packed_bytes, &dims)?;
-// or dispatch on dtype:
 let values: Vec<f32> = dequantize_packed(dtype, &packed_bytes, &dims)?;
 ```
 
-Supported: **Q8_0**, **Q5_K**, **Q6_K**, IQ3_M block layout, plus the existing
-`dequantize_f16`.
+Supported: **Q8_0**, **Q5_K**, **Q6_K**, IQ3_M block layout, plus existing `dequantize_f16`.
 
-## Safetensors inspection (feature)
+## Safetensors (feature)
 
 ```rust
-use engram_parser::safetensors::inspect_safetensors_checkpoint;
+use engram_parser::safetensors::{inspect_safetensors_checkpoint, open_safetensors_checkpoint};
 
-let manifest = inspect_safetensors_checkpoint("model.safetensors")?;
-println!("tensors = {}", manifest.checkpoint.tensor_count);
+let manifest = inspect_safetensors_checkpoint("./model.safetensors")?;
+let checkpoint = open_safetensors_checkpoint("./model.safetensors")?;
+let raw: Vec<u8> = checkpoint.tensor_bytes("a.weight")?; // use a real name from the manifest
 ```
 
-Requires `--features safetensors`. Header/manifest/discovery only — no payload
-mmap, no Hugging Face `config.json` policy.
+Requires `--features safetensors`. With `--features safetensors,mmap`, use `open_safetensors_checkpoint_mmap` for borrowed `&[u8]`. No Hugging Face `config.json` policy.
 
 ## In-memory parse (tests)
 
@@ -81,31 +119,27 @@ use engram_parser::parse_bytes;
 let layout = parse_bytes(bytes, "mem://fixture".into())?;
 ```
 
+Trusted callers can raise budgets with `load_gguf_with_limits` / `parse_bytes_with_limits` / `ParseLimits::trusted()`.
+
 ## Development
 
 ```bash
 cargo fmt --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo build --all-features
-cargo test --all-features
+cargo clippy --all-targets --all-features --locked -- -D warnings
+cargo build --all-features --locked
+cargo test --all-features --locked
 
-# Coverage (optional)
-cargo llvm-cov --all-targets --all-features --locked --lcov --output-path lcov.info
+# Coverage (optional; matches CI)
+cargo llvm-cov --all-targets --all-features --locked --lcov --output-path coverage.lcov
 ```
 
-**MSRV:** Rust **1.97.1**. **Edition:** 2024.
+**MSRV:** Rust **1.97.1**. **Dev pin:** **1.99.0** (`rust-toolchain.toml`). **Edition:** 2024.
 
-## Docker
-
-```bash
-docker build -t engram-parser .
-docker run --rm engram-parser
-# GHCR (main):
-docker pull ghcr.io/rmems/engram-parser:main
-```
+There is no root Dockerfile or published GHCR image for this crate; `.cursor/Dockerfile` is for Cursor Cloud Agent environments only.
 
 ## Next
 
+- [Checkpoint](Checkpoint)
 - [GGUF Parsing](GGUF-Parsing)
 - [MoE Extraction](MoE-Extraction)
 - [Safetensors](Safetensors)
@@ -113,6 +147,6 @@ docker pull ghcr.io/rmems/engram-parser:main
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `3dea2c3` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `dbc46cf` (main)*

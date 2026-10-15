@@ -4,53 +4,53 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-**Pure-Rust, zero-dependency GGUF deserializer and MoE per-expert weight extractor.**
+**Pure-Rust GGUF + Safetensors checkpoint/tensor substrate:** format-independent tensor inventory, metadata, and raw payload access for ANN/SNN research.
 
-**Version:** 0.2.0 | **Edition:** 2024 | **MSRV:** 1.97.1 | **License:** MIT OR Apache-2.0
+**Version:** 0.3.0 | **Edition:** 2024 | **MSRV:** 1.97.1 | **Dev toolchain:** 1.99.0 | **License:** MIT OR Apache-2.0
 
-An *engram* is a physical trace of memory. This crate rips frozen **weights** (memories) out of MoE GGUF checkpoints so live systems can consume raw byte buffers with shape/dtype metadata — **no neural-network math**.
+An *engram* is a physical trace of memory. This crate opens frozen checkpoints and exposes tensors as raw byte buffers with shape/dtype metadata — **no neural-network math**. MoE per-expert extraction is a GGUF model-analysis specialization under `analysis::moe`, not the identity of the crate.
 
-Default builds are GGUF-only and zero-dependency (`fs::read` into `Vec<u8>`).
-Two optional cargo features extend it:
+Default builds are GGUF + `Checkpoint` API with **zero dependencies** (`fs::read` into `Vec<u8>`). Two optional cargo features extend it:
 
-- **`safetensors`** (off by default): in-crate Safetensors header / manifest / MoE-discovery support — no separate crate, no extra crates
-- **`mmap`** (off by default): `load_gguf_mmap` via `memmap2` instead of reading the whole file
+- **`safetensors`** (off by default): upstream `safetensors` crate for canonical header validation, plus engram-owned manifests, discovery, and raw tensor payload access
+- **`mmap`** (off by default): `memmap2` — `load_gguf_mmap` / `open_checkpoint_mmap` and (with `safetensors`) borrowed mmap-backed Safetensors payloads
 
 ## What It Does
 
-- Parse GGUF v3 (magic, header, KV metadata, tensor directory) → `GgufLayout`
-- Enumerate MoE experts: `list_experts`
-- Extract one expert's `gate` / `up` / `down` raw bytes: `extract_expert`
+- **Checkpoint API:** `open_checkpoint` → `Checkpoint` / `AnyCheckpoint` — inventory, metadata, raw `tensor_bytes` across GGUF and Safetensors
+- Parse GGUF v3 (magic, header, KV metadata, tensor directory) → `GgufLayout`, with documented `ParseLimits` budgets
+- Enumerate MoE experts and extract gate/up/down raw bytes via `analysis::moe` (compat re-exports under `moe` and crate root)
 - Support **stacked** (`ffn_*_exps.weight`) and **per-expert** (`ffn_*.E.weight`) layouts
-- Packed dequant to `f32` for **Q8_0**, **Q5_K**, **Q6_K**, IQ3_M block layout (`dequantize_packed` and friends)
-- Safetensors checkpoint inspection behind the `safetensors` feature: `inspect_safetensors_checkpoint` → deterministic `SafetensorsManifest`
+- Packed dequant to `f32` for **Q8_0**, **Q5_K**, **Q6_K**, IQ3_M block layout
+- Safetensors: inspect → `SafetensorsManifest`; `open_safetensors_checkpoint` / `_mmap` for bounded or borrowed payloads
 
 ## What It Does Not Do
 
 - No matmul, forward, routing, softmax
 - No CUDA / GPU / SIMD
-- **Zero** crate dependencies on the default path (`[dependencies]` is empty; only optional `memmap2` under `--features mmap`)
+- **Zero** crate dependencies on the default path (`[dependencies]` empty; optional `memmap2` / upstream `safetensors` under features)
 - No tokenization or SNN dynamics
 - No full model-family routing policy (see [cortex-tensor](https://github.com/rmems/cortex-tensor))
-- No Safetensors payload mmap/tensor extraction or Hugging Face `config.json` policy — the `safetensors` feature is header/manifest/discovery only
+- No Hugging Face `config.json` policy
 
 ## Start Here
 
 | Page | Description |
 |------|-------------|
-| [Getting Started](Getting-Started) | Install, load, extract |
+| [Getting Started](Getting-Started) | Install, Checkpoint, load, extract |
+| [Checkpoint](Checkpoint) | Format-independent `open_checkpoint` API |
 | [Project Structure](Project-Structure) | Modules and tree |
 | [Architecture](Architecture) | Ownership and non-goals |
-| [GGUF Parsing](GGUF-Parsing) | `load_gguf`, layout, cursor, dequant |
+| [GGUF Parsing](GGUF-Parsing) | `load_gguf`, limits, layout, dequant |
 | [Tensor and DType](Tensor-and-DType) | Directory entries and types |
-| [MoE Extraction](MoE-Extraction) | stacked vs per-expert |
-| [Safetensors](Safetensors) | Feature-gated safetensors support (reverses #10) |
+| [MoE Extraction](MoE-Extraction) | `analysis::moe` — stacked vs per-expert |
+| [Safetensors](Safetensors) | Feature-gated inspection + payload access |
 | [Errors](Errors) | `ParserError` |
 | [Public API](Public-API) | Crate surface |
 | [Overview](Overview) | Wiki map |
-| [Testing](Testing) | Smoke + pilot tests |
-| [CI and Quality](CI-and-Quality) | GHA, security, Docker |
-| [MSRV](MSRV) | 1.97.1 policy |
+| [Testing](Testing) | Smoke, parity, golden, pilots |
+| [CI and Quality](CI-and-Quality) | GHA, Codecov, Qlty |
+| [MSRV](MSRV) | 1.97.1 policy / 1.99.0 pin |
 | [Ecosystem](Ecosystem) | cortex-tensor, corinth-canal |
 | [Glossary](Glossary) | Terms |
 
@@ -58,9 +58,9 @@ Two optional cargo features extend it:
 
 ```bash
 cargo fmt --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo build --all-features
-cargo test --all-features
+cargo clippy --all-targets --all-features --locked -- -D warnings
+cargo build --all-features --locked
+cargo test --all-features --locked
 ```
 
 ## License
@@ -69,6 +69,6 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `3dea2c3` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `dbc46cf` (main)*

@@ -2,22 +2,42 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-Modules: `src/gguf/{mod,cursor,layout,tensor,dequant,map}.rs`.
+Modules: `src/gguf/{mod,cursor,layout,limits,tensor,dequant,map}.rs`.
 
 ## Entry points
 
 | Function | Behavior |
 |----------|----------|
-| `load_gguf(path)` | `fs::read` whole file → `parse_bytes` |
+| `load_gguf(path)` | `fs::read` whole file → `parse_bytes` with `ParseLimits::default` |
+| `load_gguf_with_limits(path, limits)` | Same with explicit budgets |
 | `parse_bytes(bytes, path)` | Parse in-memory buffer; `path` for errors |
-| `load_gguf_mmap(path)` (`--features mmap`) | memmap2-mapped file → `GgufLayoutMmap` with page-aligned tensor bytes |
+| `parse_bytes_with_limits(bytes, path, limits)` | In-memory with explicit budgets |
+| `load_gguf_mmap(path)` (`--features mmap`) | memmap2-mapped file → `GgufLayoutMmap` |
+| `load_gguf_mmap_with_limits(path, limits)` | mmap + explicit budgets |
+
+Non-regular files are rejected before open.
+
+## `ParseLimits`
+
+Documented budgets applied before allocation or loops proportional to file-declared values. Defaults (`ParseLimits::DEFAULT` / `Default`):
+
+| Field | Default |
+|-------|---------|
+| `max_kv_count` | 1_000_000 |
+| `max_tensor_count` | 1_000_000 |
+| `max_string_bytes` | 16 MiB |
+| `max_array_work_items` | 16_000_000 |
+| `max_tensor_rank` | 8 |
+| `max_metadata_bytes` | 256 MiB |
+
+`ParseLimits::trusted()` / `TRUSTED` sets every budget to `u64::MAX` (host-size, alignment, and EOF checks still apply). Exhausted budgets → `ParserError::LimitExceeded`; `u64`→`usize` failure → `HostSizeOverflow`.
 
 ## Pipeline
 
-1. **Header** — magic `GGUF`, version **3**, `tensor_count`, `kv_count` (bounded ≤ 1_000_000 each)
-2. **KV metadata** — strings / numerics / f32 / f64 maps; arrays skipped; `general.alignment` sets alignment (default 32); `file_type` fallback for the quantization label when general quant keys are absent
-3. **Tensor directory** — name, dims (≤ 8), `ggml_type`, relative offset → `Tensor` metadata
-4. **Finalize** — align cursor to compute `tensor_data_offset` and absolute offsets
+1. **Header** — magic `GGUF`, version **3**, `tensor_count`, `kv_count` (bounded by `ParseLimits`)
+2. **KV metadata** — strings / numerics / f32 / f64 maps; arrays skipped under `max_array_work_items`; `general.alignment` sets alignment (default 32); `file_type` fallback for the quantization label when general quant keys are absent
+3. **Tensor directory** — name, dims (≤ `max_tensor_rank`), `ggml_type`, relative offset → `Tensor` metadata; **duplicate names rejected**
+4. **Finalize** — align cursor to compute `tensor_data_offset` and absolute offsets; **fail-closed**: payloads must lie fully within the file; **overlapping** ranges rejected (zero-length tensors may share offsets); gaps allowed
 
 ## `GgufLayout`
 
@@ -39,7 +59,7 @@ Helpers: `tensor(name)`, `tensor_bytes(&Tensor)`, `find_tensors_with_suffix(suff
 
 ## Cursor
 
-`GgufCursor` — little-endian scalars, length-prefixed UTF-8 strings, numeric coercion, `skip_value` for arrays/unknowns.
+`GgufCursor` — little-endian scalars, length-prefixed UTF-8 strings, numeric coercion, `skip_value` for arrays/unknowns; checked host-size conversions.
 
 ## Packed dequant (`dequant.rs`)
 
@@ -53,17 +73,20 @@ On the default crate — no extra crates, no numerical runtime dependency:
 | `dequantize_iq3_m(packed, dims)` | internal IQ3_M block layout (`GGML_TYPE_IQ3_M_BLOCK = 0x4949334D`, 111 bytes / 256 values) → `Vec<f32>` |
 | `dequantize_packed(dtype, packed, dims)` | Dispatch on `DType` |
 
-K-quant field order and group emit order match `ggml-common.h`
-(`dequantize_row_q*_K`) so real GGUF payloads decode correctly. Existing
-`dequantize_f16` is unchanged.
+K-quant field order and group emit order match `ggml-common.h` (`dequantize_row_q*_K`). Golden vectors vs llama.cpp live under `tests/fixtures/golden/` / `tests/golden_dequant.rs`. `f16_bits_to_f32` handles IEEE-754 binary16 denormals.
+
+## mmap notes
+
+Callers must not modify the mapped file while `GgufLayoutMmap` / `open_checkpoint_mmap` is alive: in-place writes are visible to readers; truncation within a payload's last page yields zeros for the missing tail; truncating so a reader accesses a page wholly past EOF raises `SIGBUS` (Unix mmap semantics).
 
 ## Related
 
+- [Checkpoint](Checkpoint)
 - [Tensor and DType](Tensor-and-DType)
 - [Errors](Errors)
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `3dea2c3` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `dbc46cf` (main)*

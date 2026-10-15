@@ -2,7 +2,11 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-`src/moe/{mod,expert,extract}.rs`
+**Canonical path:** `engram_parser::analysis::moe` (`src/analysis/moe/{mod,expert,extract}.rs`).
+
+**Compatibility:** `engram_parser::moe` and crate-root `extract_expert` / `list_experts` / `MoeExpertWeights` / `RawTensor` re-export the same implementation (v0.3 shim; no duplicated logic).
+
+GGUF-specific model analysis over `&GgufLayout` — not part of the format-independent [`Checkpoint`](Checkpoint) contract. Format-independent MoE/topology is planned v0.4 work. Safetensors has a separate `discover_candidates` surface behind `--features safetensors`.
 
 ## Conventions
 
@@ -44,15 +48,16 @@ Prefers **stacked** names first, then per-expert candidates. If none found → `
 
 ### `RawTensor`
 
-Self-owning: `source_name`, `dims` (expert dim stripped for stacked), `dtype`, `ggml_type`, `bytes`, `stacked_slice`.
+Self-owning GGUF-specific analysis result: `source_name`, `dims` (expert dim stripped for stacked), `dtype`, `ggml_type`, `bytes`, `stacked_slice`. Not a format-independent tensor abstraction — use `TensorInfo` + `Checkpoint::tensor_bytes` for the core contract.
 
 ## Related
 
 - [Architecture](Architecture)
+- [Checkpoint](Checkpoint)
 - [Testing](Testing)
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `3dea2c3` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `dbc46cf` (main)*

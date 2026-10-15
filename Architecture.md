@@ -4,12 +4,29 @@
 
 ## Role
 
+```mermaid
+flowchart TD
+  A["Input path"] --> B["open_checkpoint / detect"]
+  B --> C["GGUF magic or .gguf"]
+  B --> D["Safetensors file, index, or directory"]
+  C --> E["gguf parse / GgufBackend"]
+  D --> F["safetensors open / SafetensorsBackend"]
+  E --> G["Checkpoint inventory"]
+  F --> G
+  G --> H["tensors / metadata / tensor_bytes"]
+  E --> I["analysis::moe on GgufLayout"]
+  I --> J["MoeExpertWeights / RawTensor"]
+  E --> K["dequantize_packed"]
+```
+
+Format-specific paths still exist beside the shared contract:
+
 ```text
 .gguf file
     │ load_gguf / parse_bytes  (or load_gguf_mmap under --features mmap)
     ▼
 GgufLayout { metadata, tensors, bytes }
-    │ list_experts
+    │ analysis::moe::list_experts
     ▼
 (block, expert)*
     │ extract_expert
@@ -25,6 +42,9 @@ cortex-tensor / hybrid-fusion / neuromod
     │ inspect_safetensors_checkpoint
     ▼
 SafetensorsManifest { checkpoint, tensors, index }
+    │ open_safetensors_checkpoint / _mmap
+    ▼
+raw tensor_bytes (owned bounded read, or borrowed with mmap)
     │ discover_candidates
     ▼
 SafetensorsCandidateSummary (routers + expert groups)
@@ -34,13 +54,15 @@ SafetensorsCandidateSummary (routers + expert groups)
 
 | Area | Detail |
 |------|--------|
-| GGUF v3 deserialize | Magic, version, KV, tensor directory |
-| Expert enumeration | `list_experts` |
+| Format-independent Checkpoint | `open_checkpoint`, `Checkpoint`, backends, shared tensor/metadata types |
+| GGUF v3 deserialize | Magic, version, KV, tensor directory, fail-closed directory invariants |
+| ParseLimits | KV/tensor counts, string bytes, array work, rank, metadata bytes |
+| Expert enumeration | `analysis::moe::list_experts` |
 | Per-expert raw extract | gate/up/down with shape + dtype |
 | Layout-aware dtypes | F32/F16/BF16 + quant wire layouts |
 | Packed dequant | Q8_0 / Q5_K / Q6_K / IQ3_M block → f32 |
-| Optional mmap reader | `load_gguf_mmap` (memmap2) |
-| Safetensors metadata | Header, deterministic manifests, shard-index / directory layouts, MoE candidate discovery — behind the `safetensors` feature |
+| Optional mmap reader | `load_gguf_mmap` / `open_checkpoint_mmap` (memmap2) |
+| Safetensors | Upstream crate for header validation; engram-owned manifests, shard policy, discovery, raw payload (+ mmap) |
 
 ## Does not own
 
@@ -48,35 +70,31 @@ SafetensorsCandidateSummary (routers + expert groups)
 |------|--------------|
 | Matmul / routing / softmax | cortex-tensor etc. |
 | Model-family adapters | cortex-tensor |
-| Safetensors payload mmap / tensor extraction | out of scope for the metadata feature |
+| Format-independent MoE/topology | planned v0.4 — not in `analysis` yet |
 | Hugging Face `config.json` policy | not ported from Corinth |
 | GPU / SIMD | never |
 | Corinth experiment orchestration / SAAQ | corinth-canal (never a dependency of this crate) |
 
-**Reversed decision (#57):** safetensors support ships **in this crate** behind
-the off-by-default `safetensors` cargo feature — not as a separate
-`safetensors-parser` crate. The feature is zero-dep: the upstream `safetensors`
-crate, `serde_json`, and `corinth-canal` are never used. The extraction is a
-one-way promotion from `rmems/corinth-canal` inspiration with no dependency in
-either direction; hard invariant: **engram-parser never depends on
-`corinth-canal`**.
+**Reversed decision (#57):** safetensors support ships **in this crate** behind the off-by-default `safetensors` cargo feature — not as a separate `safetensors-parser` crate. As of v0.3.0 the feature depends on the upstream `safetensors` crate (0.8) for canonical header validation; discovery, shard path policy, manifests, and payload access remain engram-owned. Hard invariant: **engram-parser never depends on `corinth-canal`**.
 
 ## Design principles
 
-- **Zero dependencies by default** — no `thiserror`, `serde`, `memmap2` on the default path
-- Full file read into `Vec<u8>` by default (portable); optional mmap maps page-aligned tensor byte ranges for a later GPU crate to host-register
-- Malformed-input guards: max tensor/KV counts, max dims, EOF checks; JSON nesting capped
+- **Zero dependencies by default** — no `thiserror`, `serde`, `memmap2` on the default path; optional `memmap2` / upstream `safetensors` under features
+- Full file read into `Vec<u8>` by default (portable); optional mmap maps page-aligned tensor byte ranges
+- Malformed-input guards: `ParseLimits`, checked host-size conversions, fail-closed duplicate/overlap/past-EOF directory checks; non-regular files rejected before open
 - Shard paths resolve relative to the checkpoint root — absolute paths and `..` escapes rejected
-- Extraction returns **owned** `Vec<u8>` so results outlive parsing choices
+- Extraction returns **owned** `Vec<u8>` so MoE results outlive parsing choices
+- mmap callers must not modify mapped files while the checkpoint is alive (Unix concurrent-modification / `SIGBUS` semantics)
 
 ## Related
 
+- [Checkpoint](Checkpoint)
 - [Ecosystem](Ecosystem)
 - [GGUF Parsing](GGUF-Parsing)
 - [Safetensors](Safetensors)
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `3dea2c3` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `dbc46cf` (main)*

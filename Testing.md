@@ -3,28 +3,46 @@
 ![Wiki hero](assets/hero-16x9.jpg)
 
 ```bash
-cargo test --all-features
+cargo test --all-features --locked
 ```
 
 ## Integration tests
 
 | Test | What it covers |
 |------|---------------|
-| `tests/gguf_smoke.rs` | Builds synthetic GGUF bytes in memory (no external files): magic/metadata parse, stacked expert slices (3 experts, gate/up/down values, `stacked_slice`), per-expert tensors, `rejects_bad_magic` → `UnsupportedFormat`, `expert_out_of_range` → `ExpertOutOfRange` |
-| `tests/safetensors_smoke.rs` | `--features safetensors`: header parse, manifest generation, MoE discovery |
-| `tests/mmap_gguf.rs` | `--features mmap`: `load_gguf_mmap` reader parity |
-| `tests/real_gguf.rs` | **Path-gated real-file pilots** (T1 large MoE pilots): `#[ignore]`d in CI; point at multi-GB weights on disk via `ENGRAM_GGUF` / `ENGRAM_MODEL_DIR`. `ENGRAM_EXPECT_MOE=1` hard-fails when no MoE experts are discovered; `ENGRAM_MOE_SAMPLES` controls expert sampling |
+| `tests/gguf_smoke.rs` | Synthetic GGUF bytes in memory: magic/metadata parse, stacked expert slices, per-expert tensors, `rejects_bad_magic` → `UnsupportedFormat`, `expert_out_of_range` → `ExpertOutOfRange` |
+| `tests/gguf_limits.rs` | `ParseLimits` budgets and `HostSizeOverflow` / `LimitExceeded` |
+| `tests/gguf_directory_invariants.rs` | Fail-closed duplicate names, overlapping payloads, past-EOF ranges |
+| `tests/checkpoint_api.rs` | Format-independent `Checkpoint` / `open_checkpoint` contract |
+| `tests/checkpoint_parity_matrix.rs` | Cross-format parity fixtures |
+| `tests/public_api_surface.rs` | Public export surface / compat MoE paths |
+| `tests/golden_dequant.rs` | Golden dequant vectors vs llama.cpp (`tests/fixtures/golden/`) |
+| `tests/safetensors_smoke.rs` | `--features safetensors`: header parse, manifest, MoE discovery |
+| `tests/safetensors_payload.rs` | Bounded raw payload reads |
+| `tests/safetensors_mmap.rs` | `--features safetensors,mmap`: borrowed mmap payloads / large shard smoke |
+| `tests/mmap_gguf.rs` | `--features mmap`: owned↔mmap parity, K-quant dequant, sparse multi-GiB mapping, large GGUF smoke |
+| `tests/nonregular_inputs.rs` | Unix: reject FIFO / socket / device before open |
+| `tests/real_gguf.rs` | **Path-gated real-file pilots**: `#[ignore]`d in CI; `ENGRAM_GGUF` / `ENGRAM_MODEL_DIR`; `ENGRAM_EXPECT_MOE=1`; `ENGRAM_MOE_SAMPLES` |
 
 ## Unit tests
 
-In-module coverage for cursor/layout helpers where present; 49 test functions in `src/safetensors/tests.rs`.
+In-module coverage for cursor/layout/limits/checkpoint helpers; safetensors tests in `src/safetensors/tests.rs`.
 
-## Example
+## Examples
 
-`examples/inspect_gguf.rs` — CLI-style inspection of a real file when run with a path.
+| Example | Notes |
+|---------|-------|
+| `examples/inspect_gguf.rs` | CLI-style GGUF inspection |
+| `examples/inspect_checkpoint.rs` | Format-agnostic Checkpoint inspection |
+| `examples/checkpoint_smoke.rs` | Requires `--features mmap,safetensors` (`test = true`) |
+
+## Related
+
+- [CI and Quality](CI-and-Quality)
+- [Checkpoint](Checkpoint)
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `3dea2c3` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `dbc46cf` (main)*
