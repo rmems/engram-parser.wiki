@@ -27,7 +27,7 @@ Supporting enums: `ParseLimitKind` (`max_kv_count`, `max_tensor_count`, `max_str
 | `Io` | File read failure |
 | `UnsupportedFormat` | Bad magic, wrong version, unknown value types, non-regular input, unrecognized path |
 | `MissingTensor` | Lookup / no projections for expert |
-| `InvalidLayout` | EOF overrun, overlapping payloads, duplicate tensor names, stride/rank errors |
+| `InvalidLayout` | EOF overrun, overlapping payloads, duplicate tensor names, tensor offset not a multiple of `general.alignment` (#121), stride/rank errors |
 | `ExpertOutOfRange` | Expert index ≥ stacked expert count |
 | `LimitExceeded` | A `ParseLimits` budget was exhausted (`limit`, `declared`, `budget`) |
 | `HostSizeOverflow` | File-declared `u64` does not fit host `usize` |
@@ -39,6 +39,6 @@ Implements `Display` + `std::error::Error` (`source` only for `Io`).
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 19, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `dbc46cf` (main)*
+*Package tip reference: `55d0b5f` (main)*

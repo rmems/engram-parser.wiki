@@ -12,7 +12,7 @@ cargo test --all-features --locked
 |------|---------------|
 | `tests/gguf_smoke.rs` | Synthetic GGUF bytes in memory: magic/metadata parse, stacked expert slices, per-expert tensors, `rejects_bad_magic` → `UnsupportedFormat`, `expert_out_of_range` → `ExpertOutOfRange` |
 | `tests/gguf_limits.rs` | `ParseLimits` budgets and `HostSizeOverflow` / `LimitExceeded` |
-| `tests/gguf_directory_invariants.rs` | Fail-closed duplicate names, overlapping payloads, past-EOF ranges |
+| `tests/gguf_directory_invariants.rs` | Fail-closed duplicate names, overlapping payloads, past-EOF ranges, and tensor-offset alignment (#121): misaligned offsets at the default 32 (including off-by-one), at a declared 64, and the same offset parsing at 64 / 16 but failing at 128 / the default 32 |
 | `tests/checkpoint_api.rs` | Format-independent `Checkpoint` / `open_checkpoint` contract |
 | `tests/checkpoint_parity_matrix.rs` | Cross-format parity fixtures |
 | `tests/public_api_surface.rs` | Public export surface / compat MoE paths |
@@ -43,6 +43,6 @@ In-module coverage for cursor/layout/limits/checkpoint helpers; safetensors test
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 19, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `dbc46cf` (main)*
+*Package tip reference: `55d0b5f` (main)*

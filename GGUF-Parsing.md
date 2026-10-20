@@ -37,7 +37,7 @@ Documented budgets applied before allocation or loops proportional to file-decla
 1. **Header** — magic `GGUF`, version **3**, `tensor_count`, `kv_count` (bounded by `ParseLimits`)
 2. **KV metadata** — strings / numerics / f32 / f64 maps; arrays skipped under `max_array_work_items`; `general.alignment` sets alignment (default 32); `file_type` fallback for the quantization label when general quant keys are absent
 3. **Tensor directory** — name, dims (≤ `max_tensor_rank`), `ggml_type`, relative offset → `Tensor` metadata; **duplicate names rejected**
-4. **Finalize** — align cursor to compute `tensor_data_offset` and absolute offsets; **fail-closed**: payloads must lie fully within the file; **overlapping** ranges rejected (zero-length tensors may share offsets); gaps allowed
+4. **Finalize** — align cursor to compute `tensor_data_offset` and absolute offsets; **fail-closed**, in this order: offset overflow (`checked_add`), then each tensor's `relative_offset` must be a multiple of `general.alignment` (default 32) or the file is rejected with `InvalidLayout` naming the tensor, offset, and alignment (GGUF spec / llama.cpp; [#121](https://github.com/rmems/engram-parser/pull/121), issue #120, unreleased since 0.3.0), then payloads must lie fully within the file and **overlapping** ranges are rejected (zero-length tensors may share offsets); gaps allowed. Files with unaligned tensor offsets that parsed before #121 now fail at parse time ([`src/gguf/layout.rs`](https://github.com/rmems/engram-parser/blob/55d0b5f/src/gguf/layout.rs))
 
 ## `GgufLayout`
 
@@ -87,6 +87,6 @@ Callers must not modify the mapped file while `GgufLayoutMmap` / `open_checkpoin
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 19, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `dbc46cf` (main)*
+*Package tip reference: `55d0b5f` (main)*

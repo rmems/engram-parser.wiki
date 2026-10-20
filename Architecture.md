@@ -81,7 +81,7 @@ SafetensorsCandidateSummary (routers + expert groups)
 
 - **Zero dependencies by default** — no `thiserror`, `serde`, `memmap2` on the default path; optional `memmap2` / upstream `safetensors` under features
 - Full file read into `Vec<u8>` by default (portable); optional mmap maps page-aligned tensor byte ranges
-- Malformed-input guards: `ParseLimits`, checked host-size conversions, fail-closed duplicate/overlap/past-EOF directory checks; non-regular files rejected before open
+- Malformed-input guards: `ParseLimits`, checked host-size conversions, fail-closed duplicate/alignment/overlap/past-EOF directory checks; non-regular files rejected before open
 - Shard paths resolve relative to the checkpoint root — absolute paths and `..` escapes rejected
 - Extraction returns **owned** `Vec<u8>` so MoE results outlive parsing choices
 - mmap callers must not modify mapped files while the checkpoint is alive (Unix concurrent-modification / `SIGBUS` semantics)
@@ -95,6 +95,6 @@ SafetensorsCandidateSummary (routers + expert groups)
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 19, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `dbc46cf` (main)*
+*Package tip reference: `55d0b5f` (main)*
