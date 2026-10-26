@@ -16,6 +16,7 @@
 | **ParseLimits** | Documented GGUF resource budgets (KV/tensor/string/array/rank/metadata) |
 | **Stacked MoE** | Single `*_exps.weight` tensor with expert axis |
 | **Per-expert MoE** | Separate `ffn_role.E.weight` tensors |
+| **analysis::transformer** | Format-independent tensor-role and layer-topology discovery (PR #128) |
 | **analysis::moe** | Canonical MoE analysis namespace (v0.3); `moe` is a compat shim |
 | **RawTensor** | Owned GGUF analysis byte buffer + dims + dtype for one projection |
 | **MoeExpertWeights** | Optional gate/up/down for one (block, expert) |

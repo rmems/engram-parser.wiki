@@ -16,6 +16,7 @@ cargo test --all-features --locked
 | `tests/checkpoint_api.rs` | Format-independent `Checkpoint` / `open_checkpoint` contract |
 | `tests/checkpoint_parity_matrix.rs` | Cross-format parity fixtures |
 | `tests/public_api_surface.rs` | Public export surface / compat MoE paths |
+| `tests/transformer_topology.rs` | Role and topology discovery across GGUF and HF dense/MoE inventories, ambiguity, gaps, determinism, JSON ([PR #128](https://github.com/rmems/engram-parser/pull/128)) |
 | `tests/golden_dequant.rs` | Golden dequant vectors vs llama.cpp (`tests/fixtures/golden/`) |
 | `tests/safetensors_smoke.rs` | `--features safetensors`: header parse, manifest, MoE discovery |
 | `tests/safetensors_payload.rs` | Bounded raw payload reads |

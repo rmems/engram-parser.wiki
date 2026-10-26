@@ -19,6 +19,7 @@ Pure-Rust GGUF + Safetensors checkpoint/tensor substrate — format-independent 
 | [Architecture](Architecture) | Scope matrix + flow |
 | [GGUF Parsing](GGUF-Parsing) | Header → limits → layout → dequant |
 | [Tensor and DType](Tensor-and-DType) | Metadata types |
+| [Transformer Topology](Transformer-Topology) | `analysis::transformer` role and topology discovery |
 | [MoE Extraction](MoE-Extraction) | `analysis::moe` expert ripper |
 | [Safetensors](Safetensors) | Feature-gated support + payloads |
 | [Errors](Errors) | Error taxonomy |

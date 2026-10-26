@@ -4,7 +4,7 @@
 
 **Module:** `src/checkpoint/` — default features; re-exported at the crate root.
 
-The format-independent contract for GGUF and Safetensors: inventory tensors, read metadata, and fetch raw payload bytes without branching on container format. Numerical execution, devices, and MoE topology are out of scope.
+The format-independent contract for GGUF and Safetensors: inventory tensors, read metadata, and fetch raw payload bytes without branching on container format. Numerical execution and devices are out of scope; tensor-role and topology discovery build on this contract in [Transformer Topology](Transformer-Topology).
 
 ## Entry points
 

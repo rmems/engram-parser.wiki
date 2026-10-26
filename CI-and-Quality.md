@@ -23,7 +23,7 @@ Concurrency cancels in-progress PR runs. Checkout SHA-pinned; `persist-credentia
 - Sole coverage dashboard (Qlty does not own coverage)
 - Baseline ~**83.40%** line coverage (2026-10-02, all targets/features)
 - Project: `target: auto`, 2% threshold, **informational**; patch: 80%, informational
-- Missing `CODECOV_TOKEN` fails internal PR/`main` uploads; fork PRs warn and keep the LCOV artifact
+- On a pull request without `CODECOV_TOKEN` (fork or Dependabot PRs) the upload is skipped with a warning and the LCOV artifact is kept; a `push` or `schedule` run without it fails the job ([PR #124](https://github.com/rmems/engram-parser/pull/124), [`90fb39e`](https://github.com/rmems/engram-parser/commit/90fb39e)). With the token, uploader errors still fail the job
 
 ### Qlty
 

@@ -17,6 +17,8 @@ flowchart TD
   E --> I["analysis::moe on GgufLayout"]
   I --> J["MoeExpertWeights / RawTensor"]
   E --> K["dequantize_packed"]
+  G --> T["analysis::transformer::discover_topology"]
+  T --> U["TransformerTopology (roles, layers, summary)"]
 ```
 
 Format-specific paths still exist beside the shared contract:
@@ -70,7 +72,7 @@ SafetensorsCandidateSummary (routers + expert groups)
 |------|--------------|
 | Matmul / routing / softmax | cortex-tensor etc. |
 | Model-family adapters | cortex-tensor |
-| Format-independent MoE/topology | planned v0.4 — not in `analysis` yet |
+| Forward pass, tokenizer, family runtime policy | not here; `analysis::transformer` (since [PR #128](https://github.com/rmems/engram-parser/pull/128)) only describes roles and topology |
 | Hugging Face `config.json` policy | not ported from Corinth |
 | GPU / SIMD | never |
 | Corinth experiment orchestration / SAAQ | corinth-canal (never a dependency of this crate) |

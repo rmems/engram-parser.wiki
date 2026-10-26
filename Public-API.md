@@ -20,6 +20,7 @@ Re-exported from crate root (`src/lib.rs`) unless noted:
 | `ggml_type_label`, `packed_row_size` | `gguf` | — |
 | `load_gguf_mmap`, `load_gguf_mmap_with_limits`, `GgufLayoutMmap`, `PageAlignedTensorBytes`, `os_page_size` | `gguf` | `--features mmap` |
 | `extract_expert`, `list_experts`, `MoeExpertWeights`, `RawTensor` | `analysis::moe` (compat: `moe` + crate root) | — |
+| `discover_topology`, `discover_topology_from_parts`, `classify_tensor`, `TransformerTopology`, `LayerTopology`, `TopologySummary`, `RoleAssignment`, `TensorRole`, `RoleScope`, `ParamKind`, `RoleConfidence`, `AttentionKind`, `FeedForwardKind`, `ClassifyContext`, `MAX_MISSING_LAYERS` | `analysis::transformer` (not re-exported at the crate root; [PR #128](https://github.com/rmems/engram-parser/pull/128)) | — |
 | `inspect_safetensors_checkpoint`, `SafetensorsManifest`, `SafetensorsCheckpointSource`, `SafetensorsTensorRecord`, `write_safetensors_manifest` | `safetensors` | `--features safetensors` |
 | `open_safetensors_checkpoint`, `SafetensorsCheckpoint` | `safetensors` | `--features safetensors` |
 | `open_safetensors_checkpoint_mmap`, `SafetensorsCheckpointMmap` | `safetensors` | `--features safetensors,mmap` |

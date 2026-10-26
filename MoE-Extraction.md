@@ -6,7 +6,7 @@
 
 **Compatibility:** `engram_parser::moe` and crate-root `extract_expert` / `list_experts` / `MoeExpertWeights` / `RawTensor` re-export the same implementation (v0.3 shim; no duplicated logic).
 
-GGUF-specific model analysis over `&GgufLayout` — not part of the format-independent [`Checkpoint`](Checkpoint) contract. Format-independent MoE/topology is planned v0.4 work. Safetensors has a separate `discover_candidates` surface behind `--features safetensors`.
+GGUF-specific model analysis over `&GgufLayout` — not part of the format-independent [`Checkpoint`](Checkpoint) contract. Format-independent role and topology discovery for dense and MoE checkpoints is [Transformer Topology](Transformer-Topology) (`analysis::transformer`, [PR #128](https://github.com/rmems/engram-parser/pull/128)). Safetensors has a separate `discover_candidates` surface behind `--features safetensors`.
 
 ## Conventions
 

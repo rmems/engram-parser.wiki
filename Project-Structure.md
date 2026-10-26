@@ -15,6 +15,10 @@ engram-parser/
 │   │   └── safetensors.rs     # SafetensorsBackend / SafetensorsMmapBackend
 │   ├── analysis/
 │   │   ├── mod.rs
+│   │   ├── transformer/       # role + topology discovery (#128)
+│   │   │   ├── mod.rs         # discover_topology, discover_topology_from_parts
+│   │   │   ├── role.rs        # TensorRole, RoleScope, classify_tensor
+│   │   │   └── topology.rs    # TransformerTopology, LayerTopology, TopologySummary
 │   │   └── moe/               # canonical MoE analysis
 │   │       ├── mod.rs
 │   │       ├── expert.rs      # MoeExpertWeights, RawTensor

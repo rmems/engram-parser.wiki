@@ -8,7 +8,7 @@
 
 **Version:** 0.3.0 | **Edition:** 2024 | **MSRV:** 1.97.1 | **Dev toolchain:** 1.99.0 | **License:** MIT OR Apache-2.0
 
-An *engram* is a physical trace of memory. This crate opens frozen checkpoints and exposes tensors as raw byte buffers with shape/dtype metadata — **no neural-network math**. MoE per-expert extraction is a GGUF model-analysis specialization under `analysis::moe`, not the identity of the crate.
+An *engram* is a physical trace of memory. This crate opens frozen checkpoints and exposes tensors as raw byte buffers with shape/dtype metadata — **no neural-network math**. Model analysis lives under `analysis`: `analysis::transformer` describes tensor roles and layer topology from either format, and `analysis::moe` extracts GGUF per-expert weights. Neither is the identity of the crate.
 
 Default builds are GGUF + `Checkpoint` API with **zero dependencies** (`fs::read` into `Vec<u8>`). Two optional cargo features extend it:
 
@@ -19,6 +19,7 @@ Default builds are GGUF + `Checkpoint` API with **zero dependencies** (`fs::read
 
 - **Checkpoint API:** `open_checkpoint` → `Checkpoint` / `AnyCheckpoint` — inventory, metadata, raw `tensor_bytes` across GGUF and Safetensors
 - Parse GGUF v3 (magic, header, KV metadata, tensor directory) → `GgufLayout`, with documented `ParseLimits` budgets
+- Classify every tensor into a Transformer role and assemble a per-layer dense/MoE topology via `analysis::transformer` ([PR #128](https://github.com/rmems/engram-parser/pull/128))
 - Enumerate MoE experts and extract gate/up/down raw bytes via `analysis::moe` (compat re-exports under `moe` and crate root)
 - Support **stacked** (`ffn_*_exps.weight`) and **per-expert** (`ffn_*.E.weight`) layouts
 - Packed dequant to `f32` for **Q8_0**, **Q5_K**, **Q6_K**, IQ3_M block layout
@@ -43,6 +44,7 @@ Default builds are GGUF + `Checkpoint` API with **zero dependencies** (`fs::read
 | [Architecture](Architecture) | Ownership and non-goals |
 | [GGUF Parsing](GGUF-Parsing) | `load_gguf`, limits, layout, dequant |
 | [Tensor and DType](Tensor-and-DType) | Directory entries and types |
+| [Transformer Topology](Transformer-Topology) | `analysis::transformer` — tensor roles and layer topology |
 | [MoE Extraction](MoE-Extraction) | `analysis::moe` — stacked vs per-expert |
 | [Safetensors](Safetensors) | Feature-gated inspection + payload access |
 | [Errors](Errors) | `ParserError` |
@@ -69,6 +71,6 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 25, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `dbc46cf` (main)*
+*Package tip reference: `9d3fbe8` (main)*
