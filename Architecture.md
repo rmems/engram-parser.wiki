@@ -17,6 +17,7 @@ flowchart TD
   E --> I["analysis::moe on GgufLayout"]
   I --> J["MoeExpertWeights / RawTensor"]
   E --> K["dequantize_packed"]
+  H --> L["dequantize_bf16_bytes (BF16 payloads, GGUF or Safetensors)"]
   G --> T["analysis::transformer::discover_topology"]
   T --> U["TransformerTopology (roles, layers, summary)"]
 ```
@@ -34,7 +35,7 @@ GgufLayout { metadata, tensors, bytes }
     │ extract_expert
     ▼
 MoeExpertWeights { gate?, up?, down? as RawTensor }
-    │ dequantize_packed (Q8_0 / Q5_K / Q6_K / IQ3_M)
+    │ dequantize_packed (Q8_0 / Q5_K / Q6_K / IQ3_M / BF16)
     ▼  (downstream: routing, SNN — not this crate)
 cortex-tensor / hybrid-fusion / neuromod
 ```
@@ -47,6 +48,7 @@ SafetensorsManifest { checkpoint, tensors, index }
     │ open_safetensors_checkpoint / _mmap
     ▼
 raw tensor_bytes (owned bounded read, or borrowed with mmap)
+    │ (BF16 tensors: dequantize_bf16_bytes → Vec<f32>)
     │ discover_candidates
     ▼
 SafetensorsCandidateSummary (routers + expert groups)
@@ -62,7 +64,7 @@ SafetensorsCandidateSummary (routers + expert groups)
 | Expert enumeration | `analysis::moe::list_experts` |
 | Per-expert raw extract | gate/up/down with shape + dtype |
 | Layout-aware dtypes | F32/F16/BF16 + quant wire layouts |
-| Packed dequant | Q8_0 / Q5_K / Q6_K / IQ3_M block → f32 |
+| Packed dequant | Q8_0 / Q5_K / Q6_K / IQ3_M block / BF16 → f32 |
 | Optional mmap reader | `load_gguf_mmap` / `open_checkpoint_mmap` (memmap2) |
 | Safetensors | Upstream crate for header validation; engram-owned manifests, shard policy, discovery, raw payload (+ mmap) |
 
@@ -97,6 +99,6 @@ SafetensorsCandidateSummary (routers + expert groups)
 
 ---
 
-*Last updated: October 19, 2026*
+*Last updated: October 26, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `55d0b5f` (main)*
+*Package tip reference: `0af28d3` (main)*

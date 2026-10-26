@@ -97,7 +97,16 @@ let values: Vec<f32> = dequantize_q8_0(&packed_bytes, &dims)?;
 let values: Vec<f32> = dequantize_packed(dtype, &packed_bytes, &dims)?;
 ```
 
-Supported: **Q8_0**, **Q5_K**, **Q6_K**, IQ3_M block layout, plus existing `dequantize_f16`.
+Supported: **Q8_0**, **Q5_K**, **Q6_K**, IQ3_M block layout, **BF16** (lossless widening), plus existing `dequantize_f16`.
+
+BF16 also decodes from Safetensors payloads ([PR #129](https://github.com/rmems/engram-parser/pull/129)):
+
+```rust
+use engram_parser::dequantize_bf16_bytes;
+
+let raw = checkpoint.tensor_bytes("a.weight")?; // a BF16 tensor name from the manifest
+let values: Vec<f32> = dequantize_bf16_bytes(&raw)?;
+```
 
 ## Safetensors (feature)
 
@@ -147,6 +156,6 @@ There is no root Dockerfile or published GHCR image for this crate; `.cursor/Doc
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 26, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `dbc46cf` (main)*
+*Package tip reference: `0af28d3` (main)*

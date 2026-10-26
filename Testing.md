@@ -18,6 +18,7 @@ cargo test --all-features --locked
 | `tests/public_api_surface.rs` | Public export surface / compat MoE paths |
 | `tests/transformer_topology.rs` | Role and topology discovery across GGUF and HF dense/MoE inventories, ambiguity, gaps, determinism, JSON ([PR #128](https://github.com/rmems/engram-parser/pull/128)) |
 | `tests/golden_dequant.rs` | Golden dequant vectors vs llama.cpp (`tests/fixtures/golden/`) |
+| `tests/bf16_decode.rs` | `--features safetensors`: synthetic BF16 Safetensors payload decodes to `[1.0, -1.0, 0.0, +inf]`; `#[ignore]`d real-checkpoint smoke (`ENGRAM_BF16_SAFETENSORS`, optional `ENGRAM_BF16_TENSOR`) panics if run without its env var ([PR #129](https://github.com/rmems/engram-parser/pull/129)) |
 | `tests/safetensors_smoke.rs` | `--features safetensors`: header parse, manifest, MoE discovery |
 | `tests/safetensors_payload.rs` | Bounded raw payload reads |
 | `tests/safetensors_mmap.rs` | `--features safetensors,mmap`: borrowed mmap payloads / large shard smoke |
@@ -44,6 +45,6 @@ In-module coverage for cursor/layout/limits/checkpoint helpers; safetensors test
 
 ---
 
-*Last updated: October 19, 2026*
+*Last updated: October 26, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `55d0b5f` (main)*
+*Package tip reference: `0af28d3` (main)*

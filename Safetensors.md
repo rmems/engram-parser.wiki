@@ -50,6 +50,8 @@ The format-independent [`Checkpoint`](Checkpoint) layer wraps these handles as `
 | `dtype_size_bytes(dtype)` | Reusable dtype byte sizes |
 | `INDEX_UNREFERENCED_SHARDS_KEY` | Manifest key reporting unreferenced on-disk shards |
 
+`BF16` payloads returned by `tensor_bytes` decode to `f32` with the crate-root `dequantize_bf16_bytes` (lossless widening; odd byte lengths rejected), covered by `tests/bf16_decode.rs` ([PR #129](https://github.com/rmems/engram-parser/pull/129)). Other dtypes stay raw bytes.
+
 ## Shard-index hardening
 
 Index shard paths resolve **relative to the checkpoint root**: absolute paths and `..` traversal that would leave the root are rejected; existing paths are canonicalized to reject symlink escape where the platform can follow links.
@@ -77,6 +79,6 @@ Trackers: [engram-parser#10](https://github.com/rmems/engram-parser/issues/10), 
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 26, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `dbc46cf` (main)*
+*Package tip reference: `0af28d3` (main)*

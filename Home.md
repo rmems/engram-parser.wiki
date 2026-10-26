@@ -22,7 +22,7 @@ Default builds are GGUF + `Checkpoint` API with **zero dependencies** (`fs::read
 - Classify every tensor into a Transformer role and assemble a per-layer dense/MoE topology via `analysis::transformer` ([PR #128](https://github.com/rmems/engram-parser/pull/128))
 - Enumerate MoE experts and extract gate/up/down raw bytes via `analysis::moe` (compat re-exports under `moe` and crate root)
 - Support **stacked** (`ffn_*_exps.weight`) and **per-expert** (`ffn_*.E.weight`) layouts
-- Packed dequant to `f32` for **Q8_0**, **Q5_K**, **Q6_K**, IQ3_M block layout
+- Packed dequant to `f32` for **Q8_0**, **Q5_K**, **Q6_K**, IQ3_M block layout, plus lossless **BF16→F32** widening for GGUF and Safetensors payloads ([PR #129](https://github.com/rmems/engram-parser/pull/129))
 - Safetensors: inspect → `SafetensorsManifest`; `open_safetensors_checkpoint` / `_mmap` for bounded or borrowed payloads
 
 ## What It Does Not Do
@@ -71,6 +71,6 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Last updated: October 25, 2026*
+*Last updated: October 26, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `9d3fbe8` (main)*
+*Package tip reference: `0af28d3` (main)*

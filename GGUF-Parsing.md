@@ -71,7 +71,9 @@ On the default crate — no extra crates, no numerical runtime dependency:
 | `dequantize_q5_k(packed, dims)` | Q5_K blocks → `Vec<f32>` |
 | `dequantize_q6_k(packed, dims)` | Q6_K blocks → `Vec<f32>` |
 | `dequantize_iq3_m(packed, dims)` | internal IQ3_M block layout (`GGML_TYPE_IQ3_M_BLOCK = 0x4949334D`, 111 bytes / 256 values) → `Vec<f32>` |
-| `dequantize_packed(dtype, packed, dims)` | Dispatch on `DType` |
+| `dequantize_bf16_bytes(bytes)` | little-endian BF16 → `Vec<f32>` (lossless widening; rejects odd lengths) — also used for Safetensors `BF16` payloads ([PR #129](https://github.com/rmems/engram-parser/pull/129)) |
+| `Tensor::dequantize_bf16(bytes)` | BF16 directory entry → `Vec<f32>`; checks dtype and `n_elements * 2` byte length |
+| `dequantize_packed(dtype, packed, dims)` | Dispatch on `DType` (Q8_0 / Q5_K / Q6_K / IQ3_M block / BF16; BF16 requires `packed.len()` = product of dims × 2); every other dtype fails closed |
 
 K-quant field order and group emit order match `ggml-common.h` (`dequantize_row_q*_K`). Golden vectors vs llama.cpp live under `tests/fixtures/golden/` / `tests/golden_dequant.rs`. `f16_bits_to_f32` handles IEEE-754 binary16 denormals.
 
@@ -87,6 +89,6 @@ Callers must not modify the mapped file while `GgufLayoutMmap` / `open_checkpoin
 
 ---
 
-*Last updated: October 19, 2026*
+*Last updated: October 26, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `55d0b5f` (main)*
+*Package tip reference: `0af28d3` (main)*

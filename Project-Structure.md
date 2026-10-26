@@ -29,8 +29,8 @@ engram-parser/
 │   │   ├── cursor.rs          # LE streaming reads, KV skip
 │   │   ├── layout.rs          # GgufLayout, GgufMetadata, directory invariants
 │   │   ├── limits.rs          # ParseLimits
-│   │   ├── tensor.rs          # Tensor, DType, f16 helper
-│   │   ├── dequant.rs         # packed dequant: Q8_0 / Q5_K / Q6_K / IQ3_M
+│   │   ├── tensor.rs          # Tensor, DType, f16 / bf16 helpers
+│   │   ├── dequant.rs         # packed dequant: Q8_0 / Q5_K / Q6_K / IQ3_M / BF16 dispatch
 │   │   └── map.rs             # load_gguf_mmap (--features mmap)
 │   └── safetensors/           # --features safetensors (upstream safetensors 0.8)
 │       ├── mod.rs
@@ -42,6 +42,7 @@ engram-parser/
 │       ├── paths.rs
 │       └── validate.rs
 ├── tests/
+│   ├── bf16_decode.rs
 │   ├── checkpoint_api.rs
 │   ├── checkpoint_parity_matrix.rs
 │   ├── gguf_smoke.rs
@@ -55,6 +56,7 @@ engram-parser/
 │   ├── safetensors_smoke.rs
 │   ├── safetensors_payload.rs
 │   ├── safetensors_mmap.rs
+│   ├── transformer_topology.rs
 │   └── fixtures/golden/ …
 ├── examples/
 │   ├── inspect_gguf.rs
@@ -89,6 +91,6 @@ Standalone `[workspace]` so parent workspaces do not absorb the crate.
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 26, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `dbc46cf` (main)*
+*Package tip reference: `0af28d3` (main)*
