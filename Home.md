@@ -1,6 +1,8 @@
 # engram-parser
 
-![Banner](images/banner.jpg)
+![A cutaway archive of colored checkpoint blocks beneath a loupe, with neatly sorted tensor tiles emerging](assets/wiki-cover.png)
+
+*Wiki cover illustration by Codex (OpenAI).*
 
 [![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/engram-parser?branch=main)
 **Pure-Rust GGUF + Safetensors checkpoint/tensor substrate:** format-independent tensor inventory, metadata, and raw payload access for ANN/SNN research.
