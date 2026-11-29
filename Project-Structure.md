@@ -68,7 +68,7 @@ engram-parser/
 │   └── security.yml
 ├── .qlty/qlty.toml
 ├── rust-toolchain.toml        # channel 1.99.0
-├── Cargo.toml                 # MSRV 1.97.1; optional memmap2 + safetensors
+├── Cargo.toml                 # main MSRV 1.88.0; optional memmap2 + safetensors
 └── README.md
 ```
 
@@ -92,5 +92,4 @@ Standalone `[workspace]` so parent workspaces do not absorb the crate.
 ---
 
 *Last updated: October 26, 2026*
-*Updated by: Wiki Keeper (Grok Bot)*
 *Package tip reference: `0af28d3` (main)*

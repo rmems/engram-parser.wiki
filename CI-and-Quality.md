@@ -2,7 +2,7 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-**MSRV:** **1.97.1** (`Cargo.toml` + `msrv` job). **Quality/test/coverage toolchain:** **1.99.0** (`rust-toolchain.toml`).
+**MSRV:** **1.88.0** (main manifest and MSRV job). **Quality/test/coverage toolchain:** **1.99.0** (`rust-toolchain.toml`).
 
 ## GitHub Actions — `ci.yml`
 
@@ -14,7 +14,7 @@ Triggers: push/PR to `main`, daily cron.
 | **test** | OS matrix: `ubuntu-latest`, `windows-latest`, `macos-latest` × `{default, all}` features; clean-tree guard |
 | **coverage** | Linux `cargo llvm-cov --all-targets --all-features --locked` → LCOV artifact + Codecov upload (`fail_ci_if_error`) |
 | **qlty** | Qlty `actionlint` + smells (duplication/complexity); no coverage upload |
-| **msrv** | fmt / clippy / build / test on **Rust 1.97.1** (all features, `--locked`) |
+| **msrv** | fmt / clippy / build / test on **Rust 1.88.0** (all features, `--locked`) |
 
 Concurrency cancels in-progress PR runs. Checkout SHA-pinned; `persist-credentials: false`.
 
@@ -65,5 +65,4 @@ See also `docs/coverage-and-quality.md` in the code repo.
 ---
 
 *Last updated: October 14, 2026*
-*Updated by: Wiki Keeper (Grok Bot)*
 *Package tip reference: `dbc46cf` (main)*

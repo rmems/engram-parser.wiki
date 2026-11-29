@@ -4,7 +4,7 @@
 
 ## Install
 
-**Version 0.3.0** is the first public crates.io publication (0.2.0 was development-only and never published).
+[Version 0.3.0 on crates.io](https://crates.io/crates/engram-parser/0.3.0) is the first public release (0.2.0 was development-only and never published).
 
 ```toml
 [dependencies]
@@ -142,7 +142,7 @@ cargo test --all-features --locked
 cargo llvm-cov --all-targets --all-features --locked --lcov --output-path coverage.lcov
 ```
 
-**MSRV:** Rust **1.97.1**. **Dev pin:** **1.99.0** (`rust-toolchain.toml`). **Edition:** 2024.
+**MSRV:** Rust **1.97.1** for the published 0.3.0 crate. The main manifest declares **1.88.0**. **Dev pin:** **1.99.0** (`rust-toolchain.toml`). **Edition:** 2024.
 
 There is no root Dockerfile or published GHCR image for this crate; `.cursor/Dockerfile` is for Cursor Cloud Agent environments only.
 
@@ -157,5 +157,4 @@ There is no root Dockerfile or published GHCR image for this crate; `.cursor/Doc
 ---
 
 *Last updated: October 26, 2026*
-*Updated by: Wiki Keeper (Grok Bot)*
 *Package tip reference: `0af28d3` (main)*

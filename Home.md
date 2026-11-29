@@ -2,11 +2,10 @@
 
 ![Banner](images/banner.jpg)
 
-
 [![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/engram-parser?branch=main)
 **Pure-Rust GGUF + Safetensors checkpoint/tensor substrate:** format-independent tensor inventory, metadata, and raw payload access for ANN/SNN research.
 
-**Version:** 0.3.0 | **Edition:** 2024 | **MSRV:** 1.97.1 | **Dev toolchain:** 1.99.0 | **License:** MIT OR Apache-2.0
+**Published:** [0.3.0 on crates.io](https://crates.io/crates/engram-parser/0.3.0) | **Edition:** 2024 | **Published MSRV:** 1.97.1 | **Main manifest MSRV:** 1.88.0 | **Dev toolchain:** 1.99.0 | **License:** MIT OR Apache-2.0
 
 An *engram* is a physical trace of memory. This crate opens frozen checkpoints and exposes tensors as raw byte buffers with shape/dtype metadata — **no neural-network math**. Model analysis lives under `analysis`: `analysis::transformer` describes tensor roles and layer topology from either format, and `analysis::moe` extracts GGUF per-expert weights. Neither is the identity of the crate.
 
@@ -72,5 +71,10 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 ---
 
 *Last updated: October 26, 2026*
-*Updated by: Wiki Keeper (Grok Bot)*
 *Package tip reference: `0af28d3` (main)*
+
+## Refresh references
+
+- Wiki updates by Codex (OpenAI).
+- [Source revision checked](https://github.com/rmems/engram-parser/tree/f83101ef39bd5f6c18606392695e89b5cf4544b2).
+- [Devin DeepWiki](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/engram-parser?branch=main).

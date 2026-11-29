@@ -26,12 +26,11 @@ Pure-Rust GGUF + Safetensors checkpoint/tensor substrate — format-independent 
 | [Public API](Public-API) | Exports |
 | [Testing](Testing) | Test suite |
 | [CI and Quality](CI-and-Quality) | Pipelines |
-| [MSRV](MSRV) | Rust 1.97.1 / pin 1.99.0 |
+| [MSRV](MSRV) | Published Rust 1.97.1, main 1.88.0, development pin 1.99.0 |
 | [Ecosystem](Ecosystem) | Sibling crates |
 | [Glossary](Glossary) | Terms |
 
 ---
 
 *Last updated: October 14, 2026*
-*Updated by: Wiki Keeper (Grok Bot)*
 *Package tip reference: `dbc46cf` (main)*

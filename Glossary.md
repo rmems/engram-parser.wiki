@@ -23,7 +23,7 @@
 | **Zero-dep** | Empty `[dependencies]` on the default path |
 | **Safetensors feature** | Off-by-default feature: upstream `safetensors` + engram manifests/discovery/payloads (+ mmap) |
 | **SafetensorsManifest** | Deterministic inspection result for a checkpoint |
-| **MSRV** | 1.97.1 (toolchain pin 1.99.0) |
+| **MSRV** | 1.97.1 published, 1.88.0 main (development pin 1.99.0) |
 
 ## See Also
 
@@ -36,5 +36,4 @@
 ---
 
 *Last updated: October 14, 2026*
-*Updated by: Wiki Keeper (Grok Bot)*
 *Package tip reference: `dbc46cf` (main)*
